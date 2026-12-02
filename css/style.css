@@ -163,7 +163,9 @@ h1,h2,h3{font-family:var(--head);margin:0;color:#fff}
 
 /* ===== Wielostronicowość ===== */
 .nav .dd{position:relative}
-.nav .dd>a::after{content:" ▾";font-size:11px;color:var(--muted2)}
+.nav .dd>a{display:inline-flex;align-items:center;gap:10px}
+.nav .dd>a::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--orange-l);border-bottom:2.5px solid var(--orange-l);transform:translateY(-3px) rotate(45deg);transition:transform .25s ease}
+.dd:hover>a::after,.dd:focus-within>a::after{transform:translateY(2px) rotate(225deg)}
 .dd-menu{display:none;position:absolute;left:-20px;top:100%;padding-top:14px;z-index:20}
 .dd-menu ul{list-style:none;margin:0;padding:10px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;min-width:300px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
 .dd-menu a{display:block;padding:10px 14px;border-radius:10px;font-size:15px}
@@ -253,7 +255,7 @@ tr:last-child td{border-bottom:0}
   .dd-menu{display:block;position:static;padding:6px 0 0}
   .dd-menu ul{background:none;border:0;box-shadow:none;padding:0 0 0 12px;min-width:0}
   .dd-menu a{padding:6px 0;color:var(--muted)}
-  .nav .dd>a::after{content:""}
+  .nav .dd>a::after{display:none}
   .side{position:static;max-width:none}
   .side ul{display:flex;flex-wrap:wrap;gap:8px;border:0}
   .side li a{border:1px solid #2a4366;border-radius:999px;padding:8px 14px;margin:0;font-size:14px}
