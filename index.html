@@ -19,11 +19,11 @@
 
 <header class="site-header">
   <div class="wrap">
-    <a class="logo" href="index.html" aria-label="SABUK – strona główna"><img src="img/sabuk-logo-negatyw.png" alt="SABUK Additives &amp; Chemicals"></a>
+    <a class="logo" href="./" aria-label="SABUK – strona główna"><img class="logo-color" src="img/sabuk-logo-kolor.png" alt="SABUK Additives &amp; Chemicals"><img class="logo-white" src="img/sabuk-logo-negatyw.png" alt=""></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Główna">
       <div class="dd">
-        <a href="produkty/index.html">Produkty</a>
+        <a href="produkty/">Produkty</a>
         <div class="dd-menu"><ul>
           <li><a href="produkty/dodatki-do-srodkow-smarnych.html">Dodatki do środków smarnych</a></li>
           <li><a href="produkty/oleje-bazowe.html">Oleje bazowe</a></li>
@@ -58,7 +58,7 @@
       <h1>Kropla po kropli<br>budujemy <span>Twój</span> produkt.</h1>
       <p class="lead">Dodatki do środków smarnych, oleje bazowe, silikony, surowce dla przemysłu gumowego i tworzyw oraz chemikalia.</p>
       <div class="cta-row">
-        <a class="btn btn-or" href="produkty/index.html">Przeglądaj ofertę</a>
+        <a class="btn btn-or" href="produkty/">Przeglądaj ofertę</a>
         <a class="btn btn-ghost" href="#kontakt">Szukasz konkretnego produktu?</a>
       </div>
     </div>
@@ -95,7 +95,7 @@
   <div class="wrap">
     <div class="offer-head reveal">
       <h2>Oferta</h2>
-      <a href="produkty/index.html"><strong>Cała oferta →</strong></a>
+      <a href="produkty/"><strong>Cała oferta →</strong></a>
     </div>
     <div class="bento">
       <a class="tile big reveal" style="--d:0.0s" href="produkty/dodatki-do-srodkow-smarnych.html">
@@ -176,6 +176,9 @@
 </footer>
 
 <script>
+  const hd=document.querySelector('.site-header');
+  const onScroll=()=>hd.classList.toggle('scrolled',window.scrollY>60);
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
   const t=document.querySelector('.nav-toggle'), n=document.getElementById('nav');
   t.addEventListener('click',()=>{const o=n.classList.toggle('open');t.setAttribute('aria-expanded',o)});
   n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{n.classList.remove('open');t.setAttribute('aria-expanded',false)}));

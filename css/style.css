@@ -277,3 +277,42 @@ tr:last-child td{border-bottom:0}
 .js-anim .reveal.fade{transform:none}
 .js-anim .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.js-anim .reveal{opacity:1;transform:none;transition:none}}
+
+/* ===== Nagłówek: jasny z kolorowym logo, po przewinięciu wąski i ciemny z białym logo ===== */
+.site-header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e3e7ee;transition:background .35s ease,border-color .35s ease,box-shadow .35s ease}
+.site-header .wrap{transition:padding .35s ease}
+.logo{position:relative;display:block;line-height:0}
+.logo img{height:52px;width:auto;transition:height .35s ease,opacity .35s ease}
+.logo .logo-white{position:absolute;left:0;top:0;opacity:0}
+.site-header .nav a{color:var(--navy)}
+.site-header .nav a:hover,.site-header .nav a.active{color:#B85A00}
+.site-header .nav .lang{color:#5a6476}
+.site-header .nav .dd>a::after{border-color:#D96A00}
+.site-header .nav .btn-or{color:var(--navy)}
+.site-header .nav .btn-or:hover{color:#fff}
+.site-header .dd-menu a{color:#fff}
+.site-header .dd-menu a:hover{color:#fff}
+.site-header .nav-toggle{border-color:#c9d1de;color:var(--navy)}
+
+.site-header.scrolled{background:rgba(7,17,31,.96);border-bottom-color:var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:saturate(140%) blur(8px)}
+.site-header.scrolled .wrap{padding-top:14px;padding-bottom:14px}
+.site-header.scrolled .logo img{height:38px}
+.site-header.scrolled .logo .logo-color{opacity:0}
+.site-header.scrolled .logo .logo-white{opacity:1}
+.site-header.scrolled .nav a{color:#fff}
+.site-header.scrolled .nav a:hover,.site-header.scrolled .nav a.active{color:var(--orange-l)}
+.site-header.scrolled .nav .lang{color:var(--muted2)}
+.site-header.scrolled .nav .dd>a::after{border-color:var(--orange-l)}
+.site-header.scrolled .nav .btn-or{color:var(--navy)}
+.site-header.scrolled .nav .btn-or:hover{color:#fff}
+.site-header.scrolled .nav-toggle{border-color:#4a5f80;color:#fff}
+main [id],section[id]{scroll-margin-top:90px}
+
+@media (max-width:860px){
+  .logo img{height:42px}
+  .site-header.scrolled .logo img{height:34px}
+  .site-header.scrolled .wrap{padding-top:12px;padding-bottom:12px}
+  .site-header:not(.scrolled) .dd-menu a{color:#3a4356}
+  .site-header .nav.open{padding-bottom:16px}
+}
+@media (prefers-reduced-motion:reduce){.site-header,.site-header .wrap,.logo img{transition:none}}

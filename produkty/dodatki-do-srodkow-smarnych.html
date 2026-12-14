@@ -18,11 +18,11 @@
 
 <header class="site-header">
   <div class="wrap">
-    <a class="logo" href="../index.html" aria-label="SABUK – strona główna"><img src="../img/sabuk-logo-negatyw.png" alt="SABUK Additives &amp; Chemicals"></a>
+    <a class="logo" href="../" aria-label="SABUK – strona główna"><img class="logo-color" src="../img/sabuk-logo-kolor.png" alt="SABUK Additives &amp; Chemicals"><img class="logo-white" src="../img/sabuk-logo-negatyw.png" alt=""></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Główna">
       <div class="dd">
-        <a href="../produkty/index.html" class="active">Produkty</a>
+        <a href="../produkty/" class="active">Produkty</a>
         <div class="dd-menu"><ul>
           <li><a href="../produkty/dodatki-do-srodkow-smarnych.html">Dodatki do środków smarnych</a></li>
           <li><a href="../produkty/oleje-bazowe.html">Oleje bazowe</a></li>
@@ -43,7 +43,7 @@
 <section class="page-hero">
   <img src="../img/olej.jpg" alt="" style="object-position:38% 50%">
   <div class="wrap">
-    <div class="crumbs"><a href="../index.html">Start</a> / <a href="index.html">Produkty</a> / Dodatki do środków smarnych</div>
+    <div class="crumbs"><a href="../">Start</a> / <a href="./">Produkty</a> / Dodatki do środków smarnych</div>
     <h1>Dodatki do <span>środków smarnych</span></h1>
     <p class="lead">Gotowe pakiety dodatków i pojedyncze komponenty dla producentów olejów silnikowych, przekładniowych, hydraulicznych, płynów obróbkowych i smarów.</p>
   </div>
@@ -148,6 +148,9 @@
 </footer>
 
 <script>
+  const hd=document.querySelector('.site-header');
+  const onScroll=()=>hd.classList.toggle('scrolled',window.scrollY>60);
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
   const t=document.querySelector('.nav-toggle'), n=document.getElementById('nav');
   t.addEventListener('click',()=>{const o=n.classList.toggle('open');t.setAttribute('aria-expanded',o)});
   n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{n.classList.remove('open');t.setAttribute('aria-expanded',false)}));
