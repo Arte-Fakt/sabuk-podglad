@@ -1,0 +1,70 @@
+# Automatyczne wysyłanie strony na serwer sabuk.eu przez FTP/FTPS.
+# Uruchamia się po każdej zmianie w gałęzi main oraz ręcznie (Actions → Wyślij na serwer → Run workflow).
+#
+# Wymagane sekrety (Settings → Secrets and variables → Actions → New repository secret):
+#   FTP_SERVER     – adres serwera FTP, np. ftp.sabuk.eu lub serwerXXXX.hosting.pl
+#   FTP_USERNAME   – login FTP
+#   FTP_PASSWORD   – hasło FTP
+#   FTP_SERVER_DIR – katalog strony na serwerze, zakończony ukośnikiem, np. /public_html/ lub /domains/sabuk.eu/public_html/
+# Opcjonalny:
+#   FTP_PROTOCOL   – ftps (domyślnie) albo ftp, jeśli serwer nie obsługuje szyfrowania
+#
+# Przed wysyłką workflow usuwa pasek „Wersja podglądowa” i blokadę indeksowania (noindex),
+# więc na serwer trafia wersja produkcyjna, a podgląd na GitHub Pages zostaje bez zmian.
+
+name: Wyślij na serwer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ftp
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Wysyłka FTP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz pliki strony
+        uses: actions/checkout@v4
+
+      - name: Sprawdź, czy sekrety są uzupełnione
+        id: check
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ] || [ -z "$FTP_SERVER_DIR" ]; then
+            echo "::warning::Brak sekretów FTP_SERVER / FTP_USERNAME / FTP_PASSWORD / FTP_SERVER_DIR – wysyłka pominięta."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Przygotuj wersję produkcyjną
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          mkdir _deploy
+          cp -r index.html wspolpraca.html css img produkty _deploy/
+          # usuń pasek wersji podglądowej i blokadę indeksowania
+          find _deploy -name "*.html" -exec sed -i \
+            -e '/<div class="preview-bar">/d' \
+            -e '/<meta name="robots" content="noindex, nofollow">/d' {} +
+          printf 'User-agent: *\nAllow: /\n' > _deploy/robots.txt
+          echo "Pliki do wysyłki:"; find _deploy -type f | sort
+
+      - name: Wyślij na serwer
+        if: steps.check.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./_deploy/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
