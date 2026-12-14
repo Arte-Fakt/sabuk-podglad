@@ -46,6 +46,20 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Diagnostyka adresu serwera
+        if: steps.check.outputs.ready == 'true'
+        env:
+          H: ${{ secrets.FTP_SERVER }}
+        run: |
+          echo "Długość adresu: ${#H} znaków"
+          case "$H" in *://*) echo "::warning::FTP_SERVER zawiera '://' – usuń przedrostek (np. ftp://)";; esac
+          case "$H" in *" "*) echo "::warning::FTP_SERVER zawiera spację";; esac
+          case "$H" in *:*) echo "::warning::FTP_SERVER zawiera dwukropek (np. port :21) – usuń go";; esac
+          case "$H" in */*) echo "::warning::FTP_SERVER zawiera ukośnik '/' – wpisz sam adres serwera";; esac
+          if [ "$H" != "$(printf '%s' "$H" | tr -d '\r\n')" ]; then echo "::warning::FTP_SERVER zawiera znak nowej linii (Enter)"; fi
+          CLEAN=$(printf '%s' "$H" | tr -d ' \r\n')
+          if getent hosts "$CLEAN" > /dev/null; then echo "DNS: adres serwera istnieje w internecie"; else echo "::warning::DNS: adres serwera NIE istnieje w internecie (literówka albo domena jeszcze niepodpięta)"; fi
+
       - name: Przygotuj wersję produkcyjną
         if: steps.check.outputs.ready == 'true'
         run: |
