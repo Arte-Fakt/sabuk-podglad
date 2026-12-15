@@ -325,3 +325,7 @@ main [id],section[id]{scroll-margin-top:90px}
   .hdr-spacer{height:94px}
   .site-header .nav.open{max-height:calc(100vh - 90px);overflow-y:auto}
 }
+
+/* Prosta lista w kafelku – małe białe punkty, tekst jak w opisach kart */
+.card ul.dots{margin:0;padding-left:18px;color:var(--muted);font-size:15.5px;line-height:1.6}
+.card ul.dots li::marker{color:#fff;font-size:.8em}
