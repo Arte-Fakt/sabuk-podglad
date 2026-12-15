@@ -11,7 +11,12 @@
 #
 # Formularz kontaktowy (kontakt.php):
 #   FORM_TO        – adres, na który przychodzą zapytania z formularza
-#   FORM_FROM      – (opcjonalnie) adres nadawcy, najlepiej istniejąca skrzynka w domenie, np. formularz@sabuk.eu
+#   FORM_FROM      – (opcjonalnie) adres nadawcy przy wysyłce bez logowania
+#   SMTP_HOST      – serwer poczty do wysyłki z logowaniem, np. mail.fiscombud.com.pl
+#   SMTP_PORT      – 465 (SSL, domyślnie) albo 587 (STARTTLS)
+#   SMTP_USER      – login skrzynki, z której wychodzą maile, np. office@sabuk.eu
+#   SMTP_PASS      – hasło do tej skrzynki
+#   Gdy SMTP_HOST i SMTP_USER są ustawione, formularz wysyła z logowaniem (zalecane).
 #
 # Przed wysyłką workflow usuwa pasek „Wersja podglądowa” i blokadę indeksowania (noindex),
 # więc na serwer trafia wersja produkcyjna, a podgląd na GitHub Pages zostaje bez zmian.
@@ -68,7 +73,7 @@ jobs:
         if: steps.check.outputs.ready == 'true'
         run: |
           mkdir _deploy
-          cp -r *.html kontakt.php css img produkty _deploy/
+          cp -r *.html kontakt.php css img produkty lib _deploy/
           # usuń pasek wersji podglądowej i blokadę indeksowania
           find _deploy -name "*.html" -exec sed -i \
             -e '/<div class="preview-bar">/d' \
@@ -81,16 +86,33 @@ jobs:
         env:
           FORM_TO: ${{ secrets.FORM_TO }}
           FORM_FROM: ${{ secrets.FORM_FROM }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
         run: |
-          re='^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
-          if [ -z "$FORM_TO" ]; then
-            echo "::warning::Brak sekretu FORM_TO – formularz pokaże komunikat, że nie jest skonfigurowany."
-            exit 0
-          fi
-          if ! printf '%s' "$FORM_TO" | grep -Eq "$re"; then echo "::error::FORM_TO nie wygląda na poprawny adres e-mail."; exit 1; fi
-          if [ -n "$FORM_FROM" ] && ! printf '%s' "$FORM_FROM" | grep -Eq "$re"; then echo "::error::FORM_FROM nie wygląda na poprawny adres e-mail."; exit 1; fi
-          printf "<?php return ['to' => '%s', 'from' => '%s'];\n" "$FORM_TO" "$FORM_FROM" > _deploy/kontakt-config.php
-          echo "Plik kontakt-config.php przygotowany."
+          python3 - <<'PY'
+          import os, re, json, base64, sys
+          e = lambda k: os.environ.get(k, '').strip()
+          adres = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
+          to = e('FORM_TO')
+          if not to:
+              print('::warning::Brak sekretu FORM_TO – formularz pokaże komunikat, że nie jest skonfigurowany.')
+              sys.exit(0)
+          for nazwa in ('FORM_TO', 'FORM_FROM', 'SMTP_USER'):
+              if e(nazwa) and not adres.match(e(nazwa)):
+                  print(f'::error::{nazwa} nie wygląda na poprawny adres e-mail.'); sys.exit(1)
+          port = e('SMTP_PORT') or '465'
+          if not port.isdigit():
+              print('::error::SMTP_PORT musi być liczbą (465 albo 587).'); sys.exit(1)
+          cfg = {'to': to, 'from': e('FORM_FROM'), 'smtp_host': e('SMTP_HOST'), 'smtp_port': int(port),
+                 'smtp_user': e('SMTP_USER'), 'smtp_pass': os.environ.get('SMTP_PASS', '')}
+          dane = base64.b64encode(json.dumps(cfg).encode()).decode()
+          with open('_deploy/kontakt-config.php', 'w') as f:
+              f.write("<?php return json_decode(base64_decode('" + dane + "'), true);\n")
+          tryb = 'SMTP z logowaniem' if cfg['smtp_host'] and cfg['smtp_user'] else 'funkcja mail() serwera (bez logowania)'
+          print('Plik kontakt-config.php przygotowany. Tryb wysyłki: ' + tryb)
+          PY
 
       - name: Wyślij na serwer
         if: steps.check.outputs.ready == 'true'

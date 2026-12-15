@@ -1,8 +1,9 @@
 <?php
 /**
  * SABUK – obsługa formularza kontaktowego.
- * Adres odbiorcy i nadawcy NIE są zapisane w tym pliku: wczytuje je kontakt-config.php,
- * który tworzy automatycznie wysyłka z GitHuba (sekrety FORM_TO i FORM_FROM).
+ * Adres odbiorcy, nadawcy i dane skrzynki NIE są zapisane w tym pliku: wczytuje je kontakt-config.php,
+ * który tworzy automatycznie wysyłka z GitHuba (sekrety FORM_TO, FORM_FROM, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS).
+ * Gdy są dane SMTP, wiadomość wysyłana jest z logowaniem do skrzynki (biblioteka PHPMailer w lib/phpmailer).
  */
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
@@ -25,6 +26,14 @@ $do  = is_array($konfiguracja) ? trim((string)($konfiguracja['to'] ?? '')) : '';
 $od  = is_array($konfiguracja) ? trim((string)($konfiguracja['from'] ?? '')) : '';
 $host = preg_replace('/^www\./', '', (string)($_SERVER['HTTP_HOST'] ?? 'sabuk.eu'));
 if ($od === '') { $od = 'noreply@' . $host; }
+$smtp = [
+    'host' => is_array($konfiguracja) ? trim((string)($konfiguracja['smtp_host'] ?? '')) : '',
+    'port' => is_array($konfiguracja) ? (int)($konfiguracja['smtp_port'] ?? 465) : 465,
+    'user' => is_array($konfiguracja) ? trim((string)($konfiguracja['smtp_user'] ?? '')) : '',
+    'pass' => is_array($konfiguracja) ? (string)($konfiguracja['smtp_pass'] ?? '') : '',
+];
+// przy wysyłce przez SMTP nadawcą musi być skrzynka, do której się logujemy
+if ($smtp['host'] !== '' && $smtp['user'] !== '') { $od = $smtp['user']; }
 
 if ($do === '' || !filter_var($do, FILTER_VALIDATE_EMAIL)) {
     odpowiedz(false, 'Formularz nie jest jeszcze skonfigurowany. Napisz bezpośrednio na office@sabuk.eu.', 500);
@@ -54,7 +63,7 @@ if (is_file($znacznik) && time() - (int)filemtime($znacznik) < 30) {
 }
 @touch($znacznik);
 
-$temat = '=?UTF-8?B?' . base64_encode('Zapytanie ze strony sabuk.eu') . '?=';
+$temat = 'Zapytanie ze strony sabuk.eu';
 $cialo = "Nowe zapytanie z formularza na stronie sabuk.eu\n\n"
        . "E-mail nadawcy: {$email}\n"
        . 'Strona www: ' . ($www !== '' ? $www : '(nie podano)') . "\n"
@@ -62,18 +71,49 @@ $cialo = "Nowe zapytanie z formularza na stronie sabuk.eu\n\n"
        . 'Data: ' . date('Y-m-d H:i') . "\n\n"
        . "Wiadomość:\n{$tresc}\n\n"
        . "---\nAby odpowiedzieć, kliknij „Odpowiedz” – wiadomość trafi na adres {$email}.\n";
-$naglowki = implode("\r\n", [
-    'From: =?UTF-8?B?' . base64_encode('SABUK – formularz') . '?= <' . $od . '>',
-    'Reply-To: ' . $email,
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: 8bit',
-]);
 
-$wyslano = @mail($do, $temat, $cialo, $naglowki, '-f' . $od);
-if (!$wyslano) {
-    // niektóre serwery nie pozwalają ustawić nadawcy przez -f
-    $wyslano = @mail($do, $temat, $cialo, $naglowki);
+$wyslano = false;
+if ($smtp['host'] !== '' && $smtp['user'] !== '') {
+    // Wysyłka z logowaniem do skrzynki (SMTP) – wymagana, gdy odbiorca jest w tej samej domenie
+    require __DIR__ . '/lib/phpmailer/Exception.php';
+    require __DIR__ . '/lib/phpmailer/PHPMailer.php';
+    require __DIR__ . '/lib/phpmailer/SMTP.php';
+    $poczta = new PHPMailer\PHPMailer\PHPMailer(true);
+    try {
+        $poczta->isSMTP();
+        $poczta->Host       = $smtp['host'];
+        $poczta->Port       = $smtp['port'];
+        $poczta->SMTPAuth   = true;
+        $poczta->Username   = $smtp['user'];
+        $poczta->Password   = $smtp['pass'];
+        $poczta->SMTPSecure = $smtp['port'] === 465 ? PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS : PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+        $poczta->Timeout    = 20;
+        $poczta->CharSet    = 'UTF-8';
+        $poczta->setFrom($od, 'SABUK – formularz');
+        $poczta->addAddress($do);
+        $poczta->addReplyTo($email);
+        $poczta->Subject = $temat;
+        $poczta->Body    = $cialo;
+        $poczta->send();
+        $wyslano = true;
+    } catch (\Throwable $e) {
+        error_log('SABUK formularz – błąd SMTP: ' . $poczta->ErrorInfo);
+        $wyslano = false;
+    }
+} else {
+    // Wysyłka przez funkcję mail() serwera (bez logowania)
+    $naglowki = implode("\r\n", [
+        'From: =?UTF-8?B?' . base64_encode('SABUK – formularz') . '?= <' . $od . '>',
+        'Reply-To: ' . $email,
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: 8bit',
+    ]);
+    $tematZakodowany = '=?UTF-8?B?' . base64_encode($temat) . '?=';
+    $wyslano = @mail($do, $tematZakodowany, $cialo, $naglowki, '-f' . $od);
+    if (!$wyslano) {
+        $wyslano = @mail($do, $tematZakodowany, $cialo, $naglowki);
+    }
 }
 
 if ($wyslano) {
