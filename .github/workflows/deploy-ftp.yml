@@ -68,7 +68,7 @@ jobs:
         if: steps.check.outputs.ready == 'true'
         run: |
           mkdir _deploy
-          cp -r index.html wspolpraca.html kontakt.php css img produkty _deploy/
+          cp -r *.html kontakt.php css img produkty _deploy/
           # usuń pasek wersji podglądowej i blokadę indeksowania
           find _deploy -name "*.html" -exec sed -i \
             -e '/<div class="preview-bar">/d' \
