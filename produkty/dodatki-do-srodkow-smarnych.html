@@ -14,9 +14,8 @@
 </head>
 <body>
 
-<div class="preview-bar">Wersja podglądowa strony do akceptacji · treści i zdjęcia robocze</div>
-
 <header class="site-header">
+<div class="preview-bar">Wersja podglądowa strony do akceptacji · treści i zdjęcia robocze</div>
   <div class="wrap">
     <a class="logo" href="../" aria-label="SABUK – strona główna"><img class="logo-color" src="../img/sabuk-logo-kolor.png" alt="SABUK Additives &amp; Chemicals"><img class="logo-white" src="../img/sabuk-logo-negatyw.png" alt=""></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -38,6 +37,7 @@
     </nav>
   </div>
 </header>
+<div class="hdr-spacer" aria-hidden="true"></div>
 
 <main id="top">
 <section class="page-hero">
@@ -148,8 +148,15 @@
 </footer>
 
 <script>
-  const hd=document.querySelector('.site-header');
-  const onScroll=()=>hd.classList.toggle('scrolled',window.scrollY>60);
+  // Nagłówek: stały odstęp pod spodem (bez przesuwania strony) + różne progi włączania/wyłączania
+  const hd=document.querySelector('.site-header'), sp=document.querySelector('.hdr-spacer');
+  const fit=()=>{ if(!hd.classList.contains('scrolled')) sp.style.height=hd.offsetHeight+'px'; };
+  let ticking=false;
+  const onScroll=()=>{ if(ticking) return; ticking=true; requestAnimationFrame(()=>{
+    const y=window.scrollY, on=hd.classList.contains('scrolled');
+    if(!on && y>90) hd.classList.add('scrolled'); else if(on && y<30) hd.classList.remove('scrolled');
+    ticking=false; }); };
+  fit(); window.addEventListener('load',fit); window.addEventListener('resize',fit);
   window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
   const t=document.querySelector('.nav-toggle'), n=document.getElementById('nav');
   t.addEventListener('click',()=>{const o=n.classList.toggle('open');t.setAttribute('aria-expanded',o)});

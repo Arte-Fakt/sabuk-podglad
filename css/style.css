@@ -316,3 +316,12 @@ main [id],section[id]{scroll-margin-top:90px}
   .site-header .nav.open{padding-bottom:16px}
 }
 @media (prefers-reduced-motion:reduce){.site-header,.site-header .wrap,.logo img{transition:none}}
+
+/* Nagłówek nad treścią – zwężanie nie przesuwa strony (brak migotania) */
+.site-header{position:fixed;top:0;left:0;right:0}
+.hdr-spacer{height:125px}
+.site-header.scrolled .preview-bar{display:none}
+@media (max-width:860px){
+  .hdr-spacer{height:94px}
+  .site-header .nav.open{max-height:calc(100vh - 90px);overflow-y:auto}
+}
