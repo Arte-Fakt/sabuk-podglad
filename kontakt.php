@@ -9,7 +9,24 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex, nofollow');
 
+// Wersja angielska formularza wysyła pole lang=en – wtedy komunikaty są po angielsku
+$jezyk = (($_POST['lang'] ?? '') === 'en') ? 'en' : 'pl';
+const KOMUNIKATY_EN = [
+    'Nieprawidłowe żądanie.' => 'Invalid request.',
+    'Formularz nie jest jeszcze skonfigurowany. Napisz bezpośrednio na office@sabuk.eu.' => 'The form is not configured yet. Please write directly to office@sabuk.eu.',
+    'Dziękujemy! Wiadomość została wysłana.' => 'Thank you! Your message has been sent.',
+    'Podaj poprawny adres e-mail.' => 'Please enter a valid e-mail address.',
+    'Napisz kilka słów wiadomości.' => 'Please write a few words in your message.',
+    'Wiadomość jest za długa (maks. 5000 znaków).' => 'Your message is too long (max. 5000 characters).',
+    'Zaznacz zgodę na przetwarzanie danych.' => 'Please tick the consent to data processing.',
+    'Odczekaj chwilę przed wysłaniem kolejnej wiadomości.' => 'Please wait a moment before sending another message.',
+    'Dziękujemy! Wiadomość została wysłana. Odpowiemy najszybciej, jak to możliwe.' => 'Thank you! Your message has been sent. We will reply as soon as possible.',
+    'Nie udało się wysłać wiadomości. Napisz bezpośrednio na office@sabuk.eu.' => 'Your message could not be sent. Please write directly to office@sabuk.eu.',
+];
+
 function odpowiedz(bool $ok, string $wiadomosc, int $kod = 200): void {
+    global $jezyk;
+    if ($jezyk === 'en' && isset(KOMUNIKATY_EN[$wiadomosc])) { $wiadomosc = KOMUNIKATY_EN[$wiadomosc]; }
     http_response_code($kod);
     echo json_encode(['ok' => $ok, 'message' => $wiadomosc], JSON_UNESCAPED_UNICODE);
     exit;
@@ -63,8 +80,8 @@ if (is_file($znacznik) && time() - (int)filemtime($znacznik) < 30) {
 }
 @touch($znacznik);
 
-$temat = 'Zapytanie ze strony sabuk.eu';
-$cialo = "Nowe zapytanie z formularza na stronie sabuk.eu\n\n"
+$temat = 'Zapytanie ze strony sabuk.eu' . ($jezyk === 'en' ? ' (wersja EN)' : '');
+$cialo = "Nowe zapytanie z formularza na stronie sabuk.eu" . ($jezyk === 'en' ? ' – wersja angielska strony' : '') . "\n\n"
        . "E-mail nadawcy: {$email}\n"
        . 'Strona www: ' . ($www !== '' ? $www : '(nie podano)') . "\n"
        . "Wysłano ze strony: {$strona}\n"

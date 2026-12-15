@@ -349,3 +349,10 @@ main [id],section[id]{scroll-margin-top:90px}
 .legal li{margin-bottom:8px}
 .legal strong{color:#fff}
 .form .consent a{color:var(--orange-l)}
+
+/* Przełącznik języka PL · EN */
+.nav .lang{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.nav .lang a{padding:4px 2px;opacity:.75}
+.nav .lang a:hover{opacity:1}
+.nav .lang a.on{opacity:1;color:#B85A00;pointer-events:none}
+.site-header.scrolled .nav .lang a.on{color:var(--orange-l)}

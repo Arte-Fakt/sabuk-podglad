@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Oleje bazowe – SABUK Additives &amp; Chemicals</title>
 <meta name="description" content="Oleje bazowe Grupy I, II i III oraz syntetyczne PAO i PAG dla producentów środków smarnych.">
+<link rel="alternate" hreflang="pl" href="https://sabuk.eu/produkty/oleje-bazowe.html">
+<link rel="alternate" hreflang="en" href="https://sabuk.eu/en/products/base-oils.html">
+<link rel="alternate" hreflang="x-default" href="https://sabuk.eu/produkty/oleje-bazowe.html">
 <link rel="icon" href="../img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +35,7 @@
       </div>
       <a href="../wspolpraca.html">Współpraca</a>
       <a href="#kontakt">Kontakt</a>
-      <span class="lang">PL · EN · DE</span>
+      <span class="lang"><a href="oleje-bazowe.html" hreflang="pl" lang="pl" class="on" aria-current="true">PL</a> · <a href="../en/products/base-oils.html" hreflang="en" lang="en">EN</a></span>
       <a class="btn btn-or" href="#kontakt">Zapytaj o produkt</a>
     </nav>
   </div>
@@ -152,9 +155,7 @@
     try{ const r=await fetch(f.action,{method:'POST',body:fd}); j=await r.json(); }catch(err){ j=null; }
     btn.disabled=false;
     if(j){ m.textContent=j.message; m.className='msg '+(j.ok?'ok':'err'); if(j.ok) f.reset(); return; }
-    const body=`Od: ${f.email.value}
-
-${f.msg.value}`;
+    const body=`Od: ${f.email.value}\n\n${f.msg.value}`;
     location.href='mailto:office@sabuk.eu?subject='+encodeURIComponent('Zapytanie ze strony sabuk.eu')+'&body='+encodeURIComponent(body);
     m.textContent='Otwieramy Twój program pocztowy z gotową wiadomością.';
   });
