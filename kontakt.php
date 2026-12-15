@@ -31,12 +31,13 @@ if ($do === '' || !filter_var($do, FILTER_VALIDATE_EMAIL)) {
 }
 
 // Pułapka na boty: to pole jest ukryte dla ludzi
-if (!empty($_POST['website'])) {
+if (!empty($_POST['fax_nr'])) {
     odpowiedz(true, 'Dziękujemy! Wiadomość została wysłana.');
 }
 
 $email  = trim(str_replace(["\r", "\n"], '', (string)($_POST['email'] ?? '')));
 $tresc  = trim((string)($_POST['msg'] ?? ''));
+$www    = substr(trim(str_replace(["\r", "\n"], '', (string)($_POST['www'] ?? ''))), 0, 200);
 $zgoda  = !empty($_POST['consent']);
 $strona = substr(trim(str_replace(["\r", "\n"], '', (string)($_POST['page'] ?? ''))), 0, 200);
 
@@ -56,6 +57,7 @@ if (is_file($znacznik) && time() - (int)filemtime($znacznik) < 30) {
 $temat = '=?UTF-8?B?' . base64_encode('Zapytanie ze strony sabuk.eu') . '?=';
 $cialo = "Nowe zapytanie z formularza na stronie sabuk.eu\n\n"
        . "E-mail nadawcy: {$email}\n"
+       . 'Strona www: ' . ($www !== '' ? $www : '(nie podano)') . "\n"
        . "Wysłano ze strony: {$strona}\n"
        . 'Data: ' . date('Y-m-d H:i') . "\n\n"
        . "Wiadomość:\n{$tresc}\n\n"

@@ -116,7 +116,7 @@ h1,h2,h3{font-family:var(--head);margin:0;color:#fff}
 .contact-lines a.tel{color:#fff;text-decoration:none}
 .form{flex:1 1 420px;background:var(--bg2);border:1px solid var(--line);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:16px}
 .form label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
-.form input[type=email],.form textarea{padding:14px 16px;border:1px solid #2a4366;border-radius:12px;background:var(--bg);color:#fff;font:inherit;font-weight:400}
+.form input[type=email],.form input[name=www],.form textarea{padding:14px 16px;border:1px solid #2a4366;border-radius:12px;background:var(--bg);color:#fff;font:inherit;font-weight:400}
 .form input:focus,.form textarea:focus{outline:2px solid var(--orange-l);outline-offset:1px}
 .form .consent{flex-direction:row;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted2);font-weight:400;line-height:1.5}
 .form .consent input{margin-top:3px}
