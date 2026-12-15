@@ -9,6 +9,10 @@
 # Opcjonalny:
 #   FTP_PROTOCOL   – ftps (domyślnie) albo ftp, jeśli serwer nie obsługuje szyfrowania
 #
+# Formularz kontaktowy (kontakt.php):
+#   FORM_TO        – adres, na który przychodzą zapytania z formularza
+#   FORM_FROM      – (opcjonalnie) adres nadawcy, najlepiej istniejąca skrzynka w domenie, np. formularz@sabuk.eu
+#
 # Przed wysyłką workflow usuwa pasek „Wersja podglądowa” i blokadę indeksowania (noindex),
 # więc na serwer trafia wersja produkcyjna, a podgląd na GitHub Pages zostaje bez zmian.
 
@@ -64,13 +68,29 @@ jobs:
         if: steps.check.outputs.ready == 'true'
         run: |
           mkdir _deploy
-          cp -r index.html wspolpraca.html css img produkty _deploy/
+          cp -r index.html wspolpraca.html kontakt.php css img produkty _deploy/
           # usuń pasek wersji podglądowej i blokadę indeksowania
           find _deploy -name "*.html" -exec sed -i \
             -e '/<div class="preview-bar">/d' \
             -e '/<meta name="robots" content="noindex, nofollow">/d' {} +
           printf 'User-agent: *\nAllow: /\n' > _deploy/robots.txt
           echo "Pliki do wysyłki:"; find _deploy -type f | sort
+
+      - name: Konfiguracja formularza kontaktowego
+        if: steps.check.outputs.ready == 'true'
+        env:
+          FORM_TO: ${{ secrets.FORM_TO }}
+          FORM_FROM: ${{ secrets.FORM_FROM }}
+        run: |
+          re='^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
+          if [ -z "$FORM_TO" ]; then
+            echo "::warning::Brak sekretu FORM_TO – formularz pokaże komunikat, że nie jest skonfigurowany."
+            exit 0
+          fi
+          if ! printf '%s' "$FORM_TO" | grep -Eq "$re"; then echo "::error::FORM_TO nie wygląda na poprawny adres e-mail."; exit 1; fi
+          if [ -n "$FORM_FROM" ] && ! printf '%s' "$FORM_FROM" | grep -Eq "$re"; then echo "::error::FORM_FROM nie wygląda na poprawny adres e-mail."; exit 1; fi
+          printf "<?php return ['to' => '%s', 'from' => '%s'];\n" "$FORM_TO" "$FORM_FROM" > _deploy/kontakt-config.php
+          echo "Plik kontakt-config.php przygotowany."
 
       - name: Wyślij na serwer
         if: steps.check.outputs.ready == 'true'

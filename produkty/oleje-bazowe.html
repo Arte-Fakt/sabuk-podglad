@@ -105,10 +105,11 @@
         <a class="tel" href="tel:+48530824482">+48 530 824 482</a>
       </div>
     </div>
-    <form class="form" id="form">
+    <form class="form" id="form" action="../kontakt.php" method="post">
       <label>Twój e-mail<input type="email" name="email" required autocomplete="email"></label>
       <label>Wiadomość<textarea name="msg" rows="4" required></textarea></label>
-      <label class="consent"><input type="checkbox" required>Wyrażam zgodę na przetwarzanie danych w celu odpowiedzi na zapytanie. Polityka prywatności.</label>
+      <label class="hp" aria-hidden="true">Strona www<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="consent"><input type="checkbox" name="consent" value="1" required>Wyrażam zgodę na przetwarzanie danych w celu odpowiedzi na zapytanie. Polityka prywatności.</label>
       <button type="submit">Wyślij zapytanie</button>
       <p class="msg" id="form-msg" role="status"></p>
     </form>
@@ -139,12 +140,21 @@
   const t=document.querySelector('.nav-toggle'), n=document.getElementById('nav');
   t.addEventListener('click',()=>{const o=n.classList.toggle('open');t.setAttribute('aria-expanded',o)});
   n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{n.classList.remove('open');t.setAttribute('aria-expanded',false)}));
-  // Formularz w wersji podglądowej: otwiera program pocztowy (docelowo kontakt.php)
-  document.getElementById('form').addEventListener('submit',e=>{
+  // Formularz: wysyłka przez kontakt.php; gdzie PHP nie działa (podgląd), otwiera program pocztowy
+  const f=document.getElementById('form'), m=document.getElementById('form-msg');
+  f.addEventListener('submit',async e=>{
     e.preventDefault();
-    const f=e.target, body=`Od: ${f.email.value}\n\n${f.msg.value}`;
+    const btn=f.querySelector('button'), fd=new FormData(f); fd.append('page',location.href);
+    btn.disabled=true; m.className='msg'; m.textContent='Wysyłanie…';
+    let j=null;
+    try{ const r=await fetch(f.action,{method:'POST',body:fd}); j=await r.json(); }catch(err){ j=null; }
+    btn.disabled=false;
+    if(j){ m.textContent=j.message; m.className='msg '+(j.ok?'ok':'err'); if(j.ok) f.reset(); return; }
+    const body=`Od: ${f.email.value}
+
+${f.msg.value}`;
     location.href='mailto:office@sabuk.eu?subject='+encodeURIComponent('Zapytanie ze strony sabuk.eu')+'&body='+encodeURIComponent(body);
-    document.getElementById('form-msg').textContent='Otwieramy Twój program pocztowy z gotową wiadomością.';
+    m.textContent='Otwieramy Twój program pocztowy z gotową wiadomością.';
   });
 </script>
 </body>

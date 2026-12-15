@@ -331,3 +331,9 @@ main [id],section[id]{scroll-margin-top:90px}
 .card ul.dots li::marker{color:#fff;font-size:.8em}
 .cards.cards-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:860px){.cards.cards-2{grid-template-columns:1fr}}
+
+/* Formularz: pole-pułapka na boty i komunikaty */
+.form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form .msg.ok{color:#7ee2a8}
+.form .msg.err{color:#ff9b8a}
+.form button[disabled]{opacity:.6;cursor:wait}
